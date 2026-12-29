@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261229131828">
+<meta name="build" content="20261229135932">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Léa Pelletan — Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -339,6 +339,21 @@ body.pnl .nav{top:0;right:0;left:0;padding:22px 24px 10px;justify-content:flex-e
 .roll[data-rl=w] .sv .sk-b .tx{left:0;right:0;top:50%;text-align:center;translate:0 -50%;font-size:3.4em;font-style:italic;rotate:-8deg}
 .roll[data-rl=w] .sv .sk-c .tx{left:0;right:0;top:50%;text-align:center;translate:0 -50%;font-size:3.7em;color:var(--acc)}
 .roll[data-rl=w] .sv .sk-d .tx{left:10%;top:24%;font-size:2.9em;line-height:.95}
+#contact{position:relative;min-height:100vh;box-sizing:border-box}
+.ct{position:absolute;pointer-events:none}
+/* téléphone à cadran en 3D, même matière que l'imprimante */
+#contact .ct[data-m=tel]{top:auto;bottom:10px;right:max(3vw,16px);width:440px;height:340px}
+#contact>*:not(.ct){position:relative;z-index:1}
+.ct-tel{position:absolute;inset:0;pointer-events:auto;opacity:0;translate:0 30px;transition:opacity .6s,translate .9s cubic-bezier(.3,1.3,.5,1)}
+.ct-tel.in{opacity:1;translate:0 0}
+.ct-tel .tel3d{position:absolute;left:0;top:0;display:block}
+.ct-tel.hov{cursor:pointer}
+.ct-tel .rw{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;pointer-events:none}
+.ct-tel.ring .rw{animation:ctrw .55s ease-out infinite}
+@keyframes ctrw{0%{opacity:0;scale:.92}35%{opacity:1}100%{opacity:0;scale:1.06}}
+.ct-tel .bu{position:absolute;right:84%;top:48%;white-space:nowrap;text-transform:none;letter-spacing:0;background:var(--ink);color:#fff;font:500 16px Futura,"Futura PT",Jost,sans-serif;padding:12px 18px;border-radius:22px 22px 4px 22px;opacity:0;scale:.6;transform-origin:100% 100%;transition:opacity .3s,scale .5s cubic-bezier(.3,1.5,.5,1);text-decoration:none;pointer-events:none;z-index:2}
+.ct-tel.lift .bu{opacity:1;scale:1;pointer-events:auto;transition-delay:.25s}
+@media(max-width:800px){#contact .ct[data-m=tel]{position:relative;top:auto;right:auto;margin:40px auto 0;width:min(360px,90vw);height:300px}}
 </style>
 </head>
 <body class="intro orb">
@@ -391,11 +406,15 @@ body.pnl .nav{top:0;right:0;left:0;padding:22px 24px 10px;justify-content:flex-e
  <p class="lead">Une alternance, un projet, un café&nbsp;? <em>Écris-moi.</em></p>
  <a class="mail" href="mailto:lpelletan3@gmail.com">lpelletan3@gmail.com</a>
  <div class="cols" style="margin-top:40px"><div><h3>Instagram</h3><ul><li><a href="https://www.instagram.com/lea.jpg16/" target="_blank" rel="noopener" style="text-transform:none;border-bottom:1px solid var(--acc)">@lea.jpg16</a></li></ul></div><div><h3>LinkedIn</h3><ul><li><a href="https://www.linkedin.com/in/l%C3%A9a-pelletan-a9a715339/" target="_blank" rel="noopener" style="text-transform:none;border-bottom:1px solid var(--acc)">Léa Pelletan</a></li></ul></div><div><h3>Rythme</h3><ul><li>3 jours en entreprise, 2 jours en formation</li></ul></div></div>
+<div class="ct" data-m="tel" aria-hidden="true">
+  <div class="ct-tel"><svg class="rw" viewBox="0 0 460 380"><g fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"><path d="M70 150q-18 26 0 52"/><path d="M50 136q-28 40 0 80"/><path d="M390 150q18 26 0 52"/><path d="M410 136q28 40 0 80"/></g></svg><a class="bu" href="mailto:lpelletan3@gmail.com" tabindex="-1">lpelletan3@gmail.com</a></div>
+ </div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="hello-orbit.js?v=2"></script>
 <script src="cv-print.js?v=6"></script>
+<script src="tel-3d.js?v=1"></script>
 <script>
 {
 const P=[
@@ -746,6 +765,8 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
     const up=()=>{a.removeEventListener("pointermove",mv);a.removeEventListener("pointerup",up);a.removeEventListener("pointercancel",up);a.classList.remove("drag")};
     a.addEventListener("pointermove",mv);a.addEventListener("pointerup",up);a.addEventListener("pointercancel",up)})})}
  })}
+// contact : le téléphone à cadran en 3D sonne quand la page s'ouvre
+{const sec=document.getElementById("contact"),tel=sec&&sec.querySelector(".ct-tel");if(tel)new MutationObserver(()=>{if(sec.classList.contains("open")){setTimeout(()=>tel.classList.add("in"),250);if(!tel._p)tel._p=window.ctPhone&&window.ctPhone(tel,{dark:()=>document.documentElement.classList.contains("dark")});else tel._p.hangUp()}else tel.classList.remove("in")}).observe(sec,{attributes:true,attributeFilter:["class"]})}
 // ouverture du site : directement sur le cycle
 {const go=()=>{const d=orbit?orbit.start():0;setTimeout(()=>document.body.classList.remove("intro"),orbit&&!reduce?d*700:0)};
  const pre=$("#pre"),ws=[...pre.querySelectorAll(".rv span")];let ready=false,said=false,done=false;
