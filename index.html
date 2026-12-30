@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="stk-img-2">
+<meta name="build" content="stk-img-3">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Léa Pelletan — Portfolio</title>
 <meta name="description" content="Charte graphique, affiches, UI/UX et création de contenu.">
@@ -342,9 +342,8 @@ body.pnl .nav{top:0;right:0;left:0;padding:22px 24px 10px;justify-content:flex-e
 .roll[data-rl=w] .sv.in .sk:hover{scale:1.06}
 .roll[data-rl=w] .sv .sk.drag{scale:1.1!important;cursor:grabbing;filter:drop-shadow(0 1.4em 1.6em rgba(0,0,0,.24))}
 @media(max-width:700px){.roll[data-rl=w] .sv{font-size:8px}.roll[data-rl=w] .sv .sk:nth-of-type(1){left:28%!important;top:30%!important}.roll[data-rl=w] .sv .sk:nth-of-type(2){left:80%!important;top:24%!important}.roll[data-rl=w] .sv .sk:nth-of-type(3){left:68%!important;top:44%!important}.roll[data-rl=w] .sv .sk:nth-of-type(4){left:22%!important;top:52%!important}.roll[data-rl=w] .sv .sk:nth-of-type(5){left:76%!important;top:63%!important}.roll[data-rl=w] .sv .sk:nth-of-type(6){left:32%!important;top:70%!important}.roll[data-rl=w] .sv .sk:nth-of-type(7){left:80%!important;top:93%!important}.roll[data-rl=w] .sv .sk:nth-of-type(8){left:52%!important;top:57%!important}.roll[data-rl=w] .sv .sk:nth-of-type(9){left:68%!important;top:82%!important}.roll[data-rl=w] .sv .sk:nth-of-type(10){left:34%!important;top:88%!important}}
-.roll[data-rl=w] .sv .sk img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 .35em .6em rgba(0,0,0,.16));transition:filter .3s}
-.roll[data-rl=w] .sv .sk{filter:none!important;-webkit-tap-highlight-color:transparent;outline:none}
-.roll[data-rl=w] .sv .sk.drag img{filter:drop-shadow(0 1.1em 1.3em rgba(0,0,0,.22))}
+.roll[data-rl=w] .sv .sk img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;user-select:none;filter:none}
+.roll[data-rl=w] .sv .sk{filter:none!important;will-change:translate,scale;-webkit-tap-highlight-color:transparent;outline:none}
 .roll[data-rl=w] .sv .sk svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .roll[data-rl=w] .sv .sk svg .o{stroke:#fff;stroke-width:14px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}
 .roll[data-rl=w] .sv .sk .tx{position:absolute;font-family:Futura,"Futura PT",Jost,sans-serif;font-weight:600;line-height:.92;letter-spacing:-.01em;text-transform:uppercase;pointer-events:none;white-space:nowrap}
@@ -770,16 +769,16 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
   const ring=(w,n)=>Array(n).fill(w).join("  ✦  ")+"  ✦  ";
   const dots=(x0,y0,c)=>{let o="";for(let i=0;i<6;i++)for(let j=0;j<3;j++)o+=`<circle cx="${x0+i*10}" cy="${y0+j*10}" r="2" fill="${c}"/>`;return o};
   return `<h4 class="sk-t">Ce que je fais<em>.</em></h4>
-  <a class="sk" style="--w:24em;--h:21.14em;left:22%;top:44%;--r:-5deg;--k:0"><img src="img/stk/charte.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:14em;--h:12.66em;left:43%;top:20%;--r:0deg;--k:1"><img src="img/stk/crayon.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:23em;--h:23.55em;left:58%;top:38%;--r:6deg;--k:2"><img src="img/stk/affiches.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:14em;--h:15.17em;left:87%;top:24%;--r:5deg;--k:3"><img src="img/stk/telephone.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:17em;--h:21.79em;left:80%;top:58%;--r:-4deg;--k:4"><img src="img/stk/uiux.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:22em;--h:21.87em;left:40%;top:72%;--r:4deg;--k:5"><img src="img/stk/creation.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:15em;--h:12.43em;left:13%;top:74%;--r:-6deg;--k:6"><img src="img/stk/dossier.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:8em;--h:10.29em;left:27%;top:86%;--r:8deg;--k:7"><img src="img/stk/souris.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:16em;--h:15.22em;left:62%;top:82%;--r:-4deg;--k:8"><img src="img/stk/nuancier.webp?v=2" alt="" draggable="false"></a>
-  <a class="sk" style="--w:20em;--h:14.24em;left:88%;top:86%;--r:4deg;--k:9"><img src="img/stk/appareil.webp?v=2" alt="" draggable="false"></a>`};
+  <a class="sk" style="--w:27.7em;--h:24.85em;left:22%;top:44%;--r:-5deg;--k:0"><img src="img/stk/charte.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:15.43em;--h:14.09em;left:43%;top:20%;--r:0deg;--k:1"><img src="img/stk/crayon.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:26.29em;--h:26.84em;left:58%;top:38%;--r:6deg;--k:2"><img src="img/stk/affiches.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:15.25em;--h:16.42em;left:87%;top:24%;--r:5deg;--k:3"><img src="img/stk/telephone.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:20.43em;--h:25.22em;left:80%;top:58%;--r:-4deg;--k:4"><img src="img/stk/uiux.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:25.13em;--h:25.0em;left:40%;top:72%;--r:4deg;--k:5"><img src="img/stk/creation.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:17.57em;--h:15.0em;left:13%;top:74%;--r:-6deg;--k:6"><img src="img/stk/dossier.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:10.74em;--h:13.03em;left:27%;top:86%;--r:8deg;--k:7"><img src="img/stk/souris.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:17.62em;--h:16.84em;left:62%;top:82%;--r:-4deg;--k:8"><img src="img/stk/nuancier.webp?v=3" alt="" draggable="false"></a>
+  <a class="sk" style="--w:21.31em;--h:15.55em;left:88%;top:86%;--r:4deg;--k:9"><img src="img/stk/appareil.webp?v=3" alt="" draggable="false"></a>`};
  document.querySelectorAll(".roll").forEach(r=>{const W=[...r.querySelectorAll(".track span")].map(x=>x.textContent),sv=document.createElement("div");sv.className="sv";sv.innerHTML=RLSK(W);r.dataset.rl="w";r.querySelector(".sticky").appendChild(sv);
   if(window.IntersectionObserver){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){sv.classList.add("in");io.disconnect()}},{threshold:.25});io.observe(sv)}else sv.classList.add("in");
   {setTimeout(()=>sv.classList.add("live"),1600);let zt=1;const fr=r.querySelector(".sticky");sv.querySelectorAll(".sk").forEach(a=>{let tx=0,ty=0;
