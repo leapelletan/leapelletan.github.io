@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="selection-1">
+<meta name="build" content="stk-colle-1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Léa Pelletan — Portfolio</title>
 <meta name="description" content="Charte graphique, affiches, UI/UX et création de contenu.">
@@ -339,6 +339,8 @@ body.pnl .nav{top:0;right:0;left:0;padding:22px 24px 10px;justify-content:flex-e
 .roll[data-rl=w] .sv .sk{display:block;position:absolute;width:var(--w);height:var(--h);margin:calc(var(--h)*-.5) 0 0 calc(var(--w)*-.5);rotate:var(--r);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;
  filter:drop-shadow(0 .35em .7em rgba(0,0,0,.16));opacity:0;scale:.55;transition:opacity .5s,scale .8s cubic-bezier(.3,1.5,.5,1),rotate .5s cubic-bezier(.3,1.4,.5,1),filter .3s;transition-delay:calc(var(--k)*.13s)}
 .roll[data-rl=w] .sv.in .sk{opacity:1;scale:1}
+.roll[data-rl=w] .sv.peel .sk{opacity:0!important;scale:1!important;transition:none!important}.roll[data-rl=w] .sv.peel .sk.on{opacity:1!important}
+
 .roll[data-rl=w] .sv.in.live .sk{transition-delay:0s}
 .roll[data-rl=w] .sv.in .sk:hover{scale:1.06}
 .roll[data-rl=w] .sv .sk.drag{scale:1.1!important;cursor:grabbing;filter:drop-shadow(0 1.4em 1.6em rgba(0,0,0,.24))}
@@ -431,6 +433,7 @@ body.pnl .nav{top:0;right:0;left:0;padding:22px 24px 10px;justify-content:flex-e
 <script src="hello-orbit.js?v=3"></script>
 <script src="cv-print.js?v=6"></script>
 <script src="env-3d.js?v=1"></script>
+<script src="stk-peel.js?v=1"></script>
 <script src="fig-eyes.js?v=4"></script>
 <script>
 {
@@ -789,7 +792,7 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
   <a class="sk" style="--w:17.3em;--h:16.64em;left:62%;top:82%;--r:-4deg;--k:8"><img src="img/stk/nuancier.webp?v=6" alt="" draggable="false"></a>
   <a class="sk" style="--w:21.6em;--h:15.65em;left:88%;top:86%;--r:4deg;--k:9"><img src="img/stk/appareil.webp?v=6" alt="" draggable="false"></a>`};
  document.querySelectorAll(".roll").forEach(r=>{const W=[...r.querySelectorAll(".track span")].map(x=>x.textContent),sv=document.createElement("div");sv.className="sv";sv.innerHTML=RLSK(W);r.dataset.rl="w";r.querySelector(".sticky").appendChild(sv);
-  if(window.IntersectionObserver){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){sv.classList.add("in");io.disconnect()}},{threshold:.25});io.observe(sv)}else sv.classList.add("in");
+  if(window.IntersectionObserver){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){window.stkPeel&&stkPeel(sv);sv.classList.add("in");io.disconnect()}},{threshold:.25});io.observe(sv)}else sv.classList.add("in");
   {setTimeout(()=>sv.classList.add("live"),1600);let zt=1;const fr=r.querySelector(".sticky");sv.querySelectorAll(".sk").forEach(a=>{let tx=0,ty=0;
    a.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();a.setPointerCapture(e.pointerId);a.classList.add("drag");a.style.zIndex=++zt;const x0=e.clientX-tx,y0=e.clientY-ty,b0=a.getBoundingClientRect(),f=fr.getBoundingClientRect(),lx=b0.left-tx,ly=b0.top-ty;
     const mv=e=>{tx=Math.max(f.left-lx+8,Math.min(f.right-lx-b0.width-8,e.clientX-x0));ty=Math.max(f.top-ly+(a.classList.contains("stk")||a.classList.contains("sk")?8:70),Math.min(f.bottom-ly-b0.height-8,e.clientY-y0));a.style.translate=`${tx}px ${ty}px`};
