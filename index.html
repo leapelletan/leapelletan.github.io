@@ -819,35 +819,35 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 </script>
 <div id="tete" aria-hidden="true"></div>
 <style>
-#tete{position:fixed;right:22px;bottom:18px;width:96px;z-index:46;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease,visibility 0s .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tete{position:fixed;right:22px;bottom:18px;width:96px;z-index:46;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease,visibility 0s .45s}
 #tete.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease .35s,transform .45s ease .35s,visibility 0s}
-#tete img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;pointer-events:none}#tete img+img{position:absolute;left:0;top:0}#tete{position:fixed}#tete img:not(.v){visibility:hidden}
-#tete.pop img.v{animation:tetePop .22s ease-out}
-@keyframes tetePop{from{transform:scale(.96)}to{transform:none}}
+#tete img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;pointer-events:none}#tete img+img{position:absolute;left:0;top:0;opacity:0}
 @media(max-width:700px){#tete{width:64px;right:12px;bottom:12px}}
-@media(prefers-reduced-motion:reduce){#tete,#tete.on{transition:none}#tete.pop img{animation:none}}
+@media(prefers-reduced-motion:reduce){#tete,#tete.on{transition:none}}
 </style>
 <script>
-// petite tête dans les pages projet : l'expression change selon ce qu'on fait
+// petite tête dans les pages projet : yeux mi-clos qui clignent, contente au survol d'une image.
+// Les 3 images ne diffèrent que sur le visage (cheveux identiques) : les fondus passent par les yeux fermés, comme un vrai changement d'expression.
 (()=>{const el=document.getElementById("tete"),pj=document.getElementById("proj"),pg=document.getElementById("pjpage");
- const X=["mi","ferme","intriguee","contente","surprise","ennuyee"],src=k=>"img/tete/"+k+".webp?v=1";
- const I={};X.forEach(k=>{const i=new Image();i.alt="";i.draggable=false;i.src=src(k);if(k==="mi")i.className="v";I[k]=i;el.appendChild(i)});
- let cur="mi",mood="mi",hold=0,last=performance.now(),nextBlink=0,blinkEnd=0,on=false;
- const set=k=>{if(k===cur)return;const pop=k!=="ferme"&&cur!=="ferme";I[cur].classList.remove("v");cur=k;I[k].classList.add("v");if(pop){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}};
- const poke=()=>{last=performance.now();if(mood==="ennuyee")mood="mi"};
- const say=(k,ms)=>{mood=k;hold=ms?performance.now()+ms:0;poke()};
+ const L={};["mi","ferme","contente"].forEach(k=>{const i=new Image();i.alt="";i.draggable=false;i.src="img/tete/"+k+".webp?v=2";i.className="t-"+k;L[k]=i;el.appendChild(i)});
+ const op={ferme:0,contente:0},tg={ferme:0,contente:0},sp={ferme:1,contente:1};
+ let want="mi",state="mi",step=0,stepEnd=0,nextBlink=performance.now()+2500,on=false,pt=performance.now();
  const isOpen=()=>pj.classList.contains("open")&&!pj.classList.contains("out");
- new MutationObserver(()=>{const o=isOpen();if(o&&!on){on=true;el.classList.add("on");say("surprise",1100)}else if(!o&&on){on=false;el.classList.remove("on")}}).observe(pj,{attributes:true,attributeFilter:["class"]});
- pg.addEventListener("pointerover",e=>{if(e.target.closest("img,video,figure"))say("intriguee");else if(mood==="intriguee")say("mi")});
- pg.addEventListener("pointerleave",()=>{if(mood==="intriguee")say("mi")});
- pj.addEventListener("scroll",()=>{poke();const end=pj.scrollTop+pj.clientHeight>=pj.scrollHeight-40;if(end&&mood!=="contente")say("contente");else if(!end&&mood==="contente")say("mi")},{passive:true});
- addEventListener("pointermove",poke,{passive:true});addEventListener("keydown",poke);
- el.addEventListener("click",()=>say("contente",1400));
- const tick=()=>{requestAnimationFrame(tick);if(!on)return;const t=performance.now();
-  if(hold&&t>hold){hold=0;mood="mi"}
-  if(!hold&&mood!=="contente"&&t-last>8000)mood="ennuyee";
-  if(t>nextBlink&&(mood==="mi"||mood==="intriguee"||mood==="ennuyee")){blinkEnd=t+130;nextBlink=t+2800+Math.random()*3600}
-  set(t<blinkEnd&&mood!=="contente"&&mood!=="surprise"?"ferme":mood)};
+ new MutationObserver(()=>{const o=isOpen();if(o!==on){on=o;el.classList.toggle("on",o);if(!o){want="mi"}}}).observe(pj,{attributes:true,attributeFilter:["class"]});
+ pg.addEventListener("pointerover",e=>{want=e.target.closest("img,video")?"contente":"mi"});
+ pg.addEventListener("pointerleave",()=>{want="mi"});
+ // fondu d'une couche vers une valeur, en ms
+ const fade=(k,v,ms)=>{tg[k]=v;sp[k]=Math.abs(v-op[k])/Math.max(ms,1)};
+ const tick=t=>{requestAnimationFrame(tick);const dt=t-pt;pt=t;if(!on&&state==="mi")return;
+  if(t>=stepEnd){
+   if(state==="mi"&&want==="contente"){state="toC";fade("ferme",1,110);stepEnd=t+120}
+   else if(state==="toC"){state="c";fade("contente",1,260);stepEnd=t+280}
+   else if(state==="c"&&want==="contente"){if(op.contente>=1&&op.ferme)fade("ferme",0,0)}
+   else if(state==="c"&&want==="mi"){state="toM";fade("ferme",1,0);fade("contente",0,220);stepEnd=t+230}
+   else if(state==="toM"){state="mi";fade("ferme",0,140);stepEnd=t+150}
+   else if(state==="mi"&&t>nextBlink){state="blink";fade("ferme",1,70);stepEnd=t+140}
+   else if(state==="blink"){state="mi";fade("ferme",0,90);stepEnd=t+100;nextBlink=t+2800+Math.random()*3400}}
+  for(const k in op){const d=tg[k]-op[k];if(d){op[k]+=Math.sign(d)*Math.min(Math.abs(d),sp[k]*dt);L[k].style.opacity=op[k]}}};
  requestAnimationFrame(tick)})();
 </script>
 </body>
