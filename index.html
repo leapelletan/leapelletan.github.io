@@ -830,12 +830,12 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 // petite tête dans les pages projet : les yeux regardent le projet et suivent la souris, elle cligne,
 // elle sourit quand on survole une image, et on peut la déplacer.
 (()=>{const el=document.getElementById("tete"),cv=el.querySelector("canvas"),ctx=cv.getContext("2d"),pj=document.getElementById("proj"),pg=document.getElementById("pjpage");
- const W=300,H=420,E=[{"x": 61, "y": 267, "w": 65, "h": 36, "cx": 92.71, "cy": 284.12, "ow": 54.04, "oh": 25.29}, {"x": 179, "y": 267, "w": 63, "h": 35, "cx": 210.82, "cy": 283.55, "ow": 52.31, "oh": 24.6}],IR=35,V="?v=2",D="img/tete/";
+ const W=300,H=420,E=[{"x": 61, "y": 267, "w": 65, "h": 36, "cx": 92.71, "cy": 284.12, "ow": 54.04, "oh": 25.29}, {"x": 179, "y": 267, "w": 63, "h": 35, "cx": 210.82, "cy": 283.55, "ow": 52.31, "oh": 24.6}],IR=35,V="?v=3",D="img/tete/";
  const ld=s=>{const i=new Image();i.src=D+s+V;return i};
  const base=ld("base.webp"),X={};["sourire","joyeuse","surprise","sceptique"].forEach(k=>X[k]=ld(k+".webp"));const shut=ld("ferme.webp"),iris=ld("iris.png"),M=E.map((_,i)=>ld("mask"+i+".png")),SH=E.map((_,i)=>ld("ombre"+i+".png")),CI=E.map((_,i)=>ld("cils"+i+".png"));
  const all=[base,...Object.values(X),shut,iris,...M,...SH,...CI],ready=()=>all.every(i=>i.complete&&i.naturalWidth);
  const off=E.map(e=>{const c=document.createElement("canvas");c.width=e.w;c.height=e.h;return c});
- const wt={sourire:0,joyeuse:0,surprise:0,sceptique:0};let mood=null,moodEnd=0,idleT=performance.now(),dragMoved=0;
+ let cur=null,w=0;const PX=64,PY=202,PW=179,PH=150,NF=9;let mood=null,moodEnd=0,idleT=performance.now(),dragMoved=0;
  let on=false,u=0,v=0,vu=0,vv=0,blinkEnd=0,nextBlink=performance.now()+2000,pt=performance.now(),mx=null,my=null,lastMove=0,hoverEl=null;
  // position (coin bas droit par défaut), suivie par un ressort pour que le déplacement soit fluide
  const sz=()=>el.getBoundingClientRect();let px=null,py=null,tx=0,ty=0,vx=0,vy=0,rot=0,drag=null;
@@ -869,10 +869,13 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
   // expression : fondu doux des sourcils et de la bouche (le reste de l'image ne change pas)
   if(mood&&t>moodEnd)mood=null;
   const want=drag&&dragMoved>6?"surprise":mood||(hoverEl?"sourire":t-idleT>9000?"sceptique":null);
-  for(const k in wt){wt[k]+=((k===want?1:0)-wt[k])*Math.min(1,dt*8)}
+  // on revient d'abord au visage neutre, puis on va vers la nouvelle expression (images intermédiaires déformées, pas de fondu)
+  if(cur!==want){if(w>0)w=Math.max(0,w-dt/.3);if(w===0)cur=want}else if(cur&&w<1)w=Math.min(1,w+dt/.34);
   if(t>nextBlink){blinkEnd=t+130;nextBlink=t+2600+Math.random()*3600}
   ctx.clearRect(0,0,W,H);ctx.drawImage(base,0,0);
-  for(const k in wt)if(wt[k]>.003){ctx.globalAlpha=Math.min(1,wt[k]);ctx.drawImage(X[k],0,0)}ctx.globalAlpha=1;
+  if(cur&&w>0){const e=w*w*(3-2*w),f=e*NF,i=Math.min(NF-1,Math.floor(f)),fr=f-i,sh=X[cur];
+   if(i>0)ctx.drawImage(sh,(i-1)*PW,0,PW,PH,PX,PY,PW,PH);
+   if(fr>.01){ctx.globalAlpha=fr;ctx.drawImage(sh,i*PW,0,PW,PH,PX,PY,PW,PH);ctx.globalAlpha=1}}
   E.forEach((_,i)=>eye(i));
   if(t<blinkEnd)ctx.drawImage(shut,0,0)};
  requestAnimationFrame(tick)})();
