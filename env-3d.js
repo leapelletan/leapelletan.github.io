@@ -29,10 +29,10 @@ window.ctPhone=(host,opt={})=>{
  const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{o:{value:.32}},
   vertexShader:"varying vec2 u;void main(){u=position.xy*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader:"uniform float o;varying vec2 u;void main(){float d=length(u);float a=1.-smoothstep(.35,1.,d);gl_FragColor=vec4(.05,.05,.16,a*a*o);}"}));
- shadow.rotation.x=-Math.PI/2;shadow.scale.set(3.8,1.6,1);shadow.position.set(0,-.02,0);shadow.renderOrder=-1;rig.add(shadow);
+ shadow.rotation.x=-Math.PI/2;shadow.scale.set(3.4,1,1);shadow.position.set(0,.005,.3);shadow.renderOrder=-1;rig.add(shadow);
 
  // l'enveloppe debout, un peu penchée en arrière
- const W=2.7,H=1.75,D=.16,env=new T.Group();env.position.set(0,.06+H/2,0);env.rotation.x=-.08;rig.add(env);
+ const W=2.7,H=1.75,D=.16,env=new T.Group();env.position.set(0,.02+H/2,0);env.rotation.x=-.04;rig.add(env);
  const ph=env;
  // dos de l'enveloppe et les deux bords qui forment la poche (on laisse le haut ouvert pour la lettre)
  {const back=slab(rshape(W,H,.14),.04,blue,.03);back.position.z=-D/2;env.add(back);
@@ -45,13 +45,13 @@ window.ctPhone=(host,opt={})=>{
  const L0=-.12;letter.position.set(0,L0,0);
  // le rabat triangulaire, attaché au bord du haut, avec une pastille blanche
  const hinge=new T.Group();hinge.position.set(0,H/2-.02,-D/2-.03);env.add(hinge);
- const flap=slab(tri([-W/2,0],[W/2,0],[0,-H*.5],.12),.03,mid,.025);flap.position.z=D+.09;hinge.add(flap);
- const seal=new T.Mesh(new T.CylinderGeometry(.17,.17,.03,48),white);seal.rotation.x=Math.PI/2;seal.position.set(0,-H*.5+.26,D+.13);hinge.add(seal);
- const sealIn=new T.Mesh(new T.CylinderGeometry(.09,.09,.035,40),blue);sealIn.rotation.x=Math.PI/2;sealIn.position.set(0,-H*.5+.26,D+.14);hinge.add(sealIn);
+ const flap=slab(tri([-W/2,0],[W/2,0],[0,-H*.62],.12),.03,mid,.025);flap.position.z=D+.09;hinge.add(flap);
+ const seal=new T.Mesh(new T.CylinderGeometry(.17,.17,.03,48),white);seal.rotation.x=Math.PI/2;seal.position.set(0,-H*.62+.3,D+.13);hinge.add(seal);
+ const sealIn=new T.Mesh(new T.CylinderGeometry(.09,.09,.035,40),blue);sealIn.rotation.x=Math.PI/2;sealIn.position.set(0,-H*.62+.3,D+.14);hinge.add(sealIn);
 
  // cadrage
  const size=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cv.style.width=w+"px";cv.style.height=h+"px";
-  cam.aspect=w/h;const tn=Math.tan(cam.fov*Math.PI/360),VW=4.5,VH=3.8;const d=Math.max(VH/2/tn,VW/2/(tn*cam.aspect));cam.position.set(0,1.45+d*.3,d);cam.lookAt(0,1.45,0)};
+  cam.aspect=w/h;const tn=Math.tan(cam.fov*Math.PI/360),VW=4.5,VH=3.8;const d=Math.max(VH/2/tn,VW/2/(tn*cam.aspect));cam.position.set(0,1.5+d*.3,d);cam.lookAt(0,1.5,0)};
 
  // de temps en temps, deux petits sauts, puis un silence
  let up=1,upT=0,rx=0,ry=0,px=0,py=0,on=false,raf=0,t0=0,last=0;
@@ -60,12 +60,12 @@ window.ctPhone=(host,opt={})=>{
   upT+=((up?1:0)-upT)*(1-Math.exp(-dt*6));
   const k=1-Math.exp(-dt*6);rx+=(px-rx)*k;ry+=(py-ry)*k;
   rig.rotation.set(-ry*.08+.02,rx*.22-.12,0);
-  const j=hop(t);env.position.y=.06+H/2+j*.16;env.rotation.z=j*.03*Math.sin(t*9);
-  shadow.scale.set(3.8*(1-j*.12),1.6*(1-j*.12),1);
+  const j=hop(t);env.position.y=.02+H/2+j*.16;env.rotation.z=j*.03*Math.sin(t*9);
+  shadow.scale.set(3.4*(1-j*.25),1-j*.25,1);
   // ouverture : le rabat bascule vers l'arrière, puis la lettre monte
   const a=Math.min(1,upT/.6),b=Math.max(0,(upT-.35)/.65),ea=a*a*(3-2*a),eb=b*b*(3-2*b);
-  hinge.rotation.x=ea*Math.PI*.9;letter.position.y=L0+eb*.5;
-  shadow.material.uniforms.o.value=opt.dark&&opt.dark()?.5:.32;
+  hinge.rotation.x=ea*Math.PI*.9;letter.position.y=L0+eb*.8;
+  shadow.material.uniforms.o.value=(opt.dark&&opt.dark()?.6:.5)*(1-j*.45);
   ren.render(scene,cam);raf=requestAnimationFrame(loop)};
  const wake=()=>{if(on&&!raf){last=0;raf=requestAnimationFrame(loop)}};
 

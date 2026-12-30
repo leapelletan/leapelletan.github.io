@@ -358,7 +358,8 @@ body.pnl .nav{top:0;right:0;left:0;padding:22px 24px 10px;justify-content:flex-e
 #contact{position:relative;min-height:100vh;box-sizing:border-box}
 .ct{position:absolute;pointer-events:none}
 /* téléphone à cadran en 3D, même matière que l'imprimante */
-#contact .ct[data-m=tel]{top:auto;bottom:10px;right:max(3vw,16px);width:440px;height:clamp(190px,calc(100vh - 540px),340px)}
+#contact .ct[data-m=tel]{top:auto;bottom:10px;right:max(3vw,16px);width:440px;height:340px}
+@media(min-width:1000px){#contact .ct[data-m=tel]{top:max(110px,13vh);bottom:auto;right:3vw;width:min(480px,34vw);height:min(420px,56vh)}#contact .lead,#contact .cols{max-width:60vw}}
 #contact>*:not(.ct){position:relative;z-index:1}
 .ct-tel{position:absolute;inset:0;pointer-events:auto;opacity:0;translate:0 30px;transition:opacity .6s,translate .9s cubic-bezier(.3,1.3,.5,1)}
 .ct-tel.in{opacity:1;translate:0 0}
@@ -369,7 +370,7 @@ body.pnl .nav{top:0;right:0;left:0;padding:22px 24px 10px;justify-content:flex-e
 @keyframes ctrw{0%{opacity:0;scale:.92}35%{opacity:1}100%{opacity:0;scale:1.06}}
 .ct-tel .bu{position:absolute;right:84%;top:48%;white-space:nowrap;text-transform:none;letter-spacing:0;background:var(--ink);color:#fff;font:500 16px Futura,"Futura PT",Jost,sans-serif;padding:12px 18px;border-radius:22px 22px 4px 22px;opacity:0;scale:.6;transform-origin:100% 100%;transition:opacity .3s,scale .5s cubic-bezier(.3,1.5,.5,1);text-decoration:none;pointer-events:none;z-index:2}
 .ct-tel.lift .bu{opacity:1;scale:1;pointer-events:auto;transition-delay:.25s}
-@media(max-width:800px){#contact .ct[data-m=tel]{position:relative;top:auto;right:auto;margin:40px auto 0;width:min(360px,90vw);height:300px}}
+@media(max-width:800px){#contact .ct[data-m=tel]{position:relative;top:auto;right:auto;margin:24px auto 0;width:min(320px,86vw);height:240px}}
 </style>
 </head>
 <body class="intro orb">
