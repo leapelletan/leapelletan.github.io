@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261230110107">
+<meta name="build" content="20261230110245">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Léa Pelletan — Portfolio</title>
 <meta name="description" content="Charte graphique, affiches, UI/UX et création de contenu.">
@@ -644,11 +644,13 @@ const open=(i,now)=>{{const q=P[(i+P.length)%P.length],src=heroSrc(q);if(src&&!n
  document.querySelectorAll("#pjpage img,#pjpage video").forEach(m=>{if(m.closest(".pj-next,.pj-hero"))return;m.classList.add("pj-rv");const sib=m.closest(".pj-duo,.pj-trio,.pj-row3");if(sib){const all=[...sib.querySelectorAll("img,video")];m.style.setProperty("--d",all.indexOf(m)*.18+"s")}pjio.observe(m.parentElement);setTimeout(()=>{const r=m.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)m.classList.add("shown")},300)});
 };
 // fiche projet : ce qui bouge avec le scroll
-{const pr=$("#proj"),mini=$("#pjmini");const tk=()=>{requestAnimationFrame(tk);if(!pr.classList.contains("open"))return;const vh=innerHeight;
+{const pr=$("#proj"),mini=$("#pjmini");let tq=0;const kick=()=>{if(!tq)tq=requestAnimationFrame(tk)};const tk=()=>{tq=0;if(!pr.classList.contains("open"))return;const vh=innerHeight;
  const hero=pr.querySelector("[data-hero]");if(hero&&!reduce){const r=hero.parentNode.getBoundingClientRect();hero.style.transform=`translateY(${-r.top*.18}px)`}
  const t=$("#pjttl");mini.classList.toggle("on",!!t&&t.getBoundingClientRect().bottom<60);
- const ip=pr.querySelector(".pj-txt");if(ip){const r=ip.getBoundingClientRect(),k=reduce?1:Math.min(1,Math.max(0,(vh*.85-r.top)/(r.height+vh*.35))),ws=ip.querySelectorAll(".wd");ws.forEach((w,j)=>w.style.opacity=j/ws.length<k?1:.14)}
- if(!reduce)pr.querySelectorAll(".pj-par").forEach((m,j)=>{const r=m.parentNode.getBoundingClientRect(),c=(r.top+r.height/2-vh/2)/vh;m.style.transform=`translateY(${c*-(j%2?90:40)}px)`})};requestAnimationFrame(tk)}
+ const ip=pr.querySelector(".pj-txt");if(ip){const r=ip.getBoundingClientRect(),k=reduce?1:Math.min(1,Math.max(0,(vh*.85-r.top)/(r.height+vh*.35))),ws=ip.querySelectorAll(".wd");ws.forEach((w,j)=>{const o=j/ws.length<k?1:.14;if(w._o!==o){w._o=o;w.style.opacity=o}})}
+ if(!reduce)pr.querySelectorAll(".pj-par").forEach((m,j)=>{const r=m.parentNode.getBoundingClientRect(),c=(r.top+r.height/2-vh/2)/vh;m.style.transform=`translateY(${c*-(j%2?90:40)}px)`})};
+ // on ne recalcule qu'au défilement (et quand la page change), plus à chaque image : défilement plus fluide
+ pr.addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);pr.addEventListener("load",kick,true);new MutationObserver(kick).observe(pr,{attributes:true,attributeFilter:["class"],childList:true,subtree:true});kick()}
 $("#pjpage").addEventListener("click",e=>{if(e.target.id!=="fs")return;const em=$("#emb");const f=em.classList.toggle("full");e.target.textContent=f?"Quitter le plein écran ✕":"Plein écran ⤢"});
 
 let cvBlob=null;fetch("cv-lea-pelletan.pdf?v=2").then(r=>r.ok?r.blob():null).then(b=>cvBlob=b).catch(()=>{});
