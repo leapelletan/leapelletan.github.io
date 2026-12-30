@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="stk-bord-uniforme-1">
+<meta name="build" content="index-tel-h-1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Léa Pelletan — Portfolio</title>
 <meta name="description" content="Charte graphique, affiches, UI/UX et création de contenu.">
@@ -190,6 +190,7 @@ body.intro .ui,body.intro .lm,body.intro .filters{opacity:0}
  .desc,.cols,.cols.c4{grid-template-columns:minmax(0,1fr);gap:24px}
  #index li button{grid-template-columns:2.4em minmax(0,1fr) 3em;font-size:18px;padding:12px 0}#index li .c{display:none}
 }
+@media(max-height:500px){#index{top:70px;align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}#index li button{padding:10px 0;font-size:18px}}
 @media(prefers-reduced-motion:reduce){.glow i{animation:none}.big span{transition:none}.panel{transition:none}.dot{animation:none}}
 
 /* fiche projet (version dynamique, inspirée de la maquette validée) */
