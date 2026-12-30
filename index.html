@@ -817,37 +817,64 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 // si une version plus récente du site est en ligne, la page se recharge toute seule (évite le cache)
 (()=>{const me=document.querySelector('meta[name=build]').content;fetch("./?b="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==me&&sessionStorage.getItem("rl")!==m[1]){sessionStorage.setItem("rl",m[1]);location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})})();
 </script>
-<div id="tete" aria-hidden="true"></div>
+<div id="tete" aria-hidden="true"><canvas width="300" height="420"></canvas></div>
 <style>
-#tete{position:fixed;right:22px;bottom:18px;width:96px;z-index:46;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease,visibility 0s .45s}
-#tete.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease .35s,transform .45s ease .35s,visibility 0s}
-#tete img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;pointer-events:none}#tete img+img{position:absolute;left:0;top:0;opacity:0}
-@media(max-width:700px){#tete{width:64px;right:12px;bottom:12px}}
+#tete{position:fixed;left:0;top:0;width:112px;z-index:46;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;will-change:transform}
+#tete.on{opacity:1;visibility:visible;transition:opacity .45s ease .35s,visibility 0s}
+#tete.drag{cursor:grabbing}
+#tete canvas{display:block;width:100%;height:auto;pointer-events:none}
+@media(max-width:700px){#tete{width:76px}}
 @media(prefers-reduced-motion:reduce){#tete,#tete.on{transition:none}}
 </style>
 <script>
-// petite tête dans les pages projet : yeux mi-clos qui clignent, contente au survol d'une image.
-// Les 3 images ne diffèrent que sur le visage (cheveux identiques) : les fondus passent par les yeux fermés, comme un vrai changement d'expression.
-(()=>{const el=document.getElementById("tete"),pj=document.getElementById("proj"),pg=document.getElementById("pjpage");
- const L={};["mi","ferme","contente"].forEach(k=>{const i=new Image();i.alt="";i.draggable=false;i.src="img/tete/"+k+".webp?v=2";i.className="t-"+k;L[k]=i;el.appendChild(i)});
- const op={ferme:0,contente:0},tg={ferme:0,contente:0},sp={ferme:1,contente:1};
- let want="mi",state="mi",step=0,stepEnd=0,nextBlink=performance.now()+2500,on=false,pt=performance.now();
+// petite tête dans les pages projet : les yeux regardent le projet et suivent la souris, elle cligne,
+// elle sourit quand on survole une image, et on peut la déplacer.
+(()=>{const el=document.getElementById("tete"),cv=el.querySelector("canvas"),ctx=cv.getContext("2d"),pj=document.getElementById("proj"),pg=document.getElementById("pjpage");
+ const W=300,H=420,E=[{"x": 61, "y": 267, "w": 65, "h": 36, "cx": 92.71, "cy": 284.12, "ow": 54.04, "oh": 25.29}, {"x": 179, "y": 267, "w": 63, "h": 35, "cx": 210.82, "cy": 283.55, "ow": 52.31, "oh": 24.6}],IR=35,V="?v=2",D="img/tete/";
+ const ld=s=>{const i=new Image();i.src=D+s+V;return i};
+ const base=ld("base.webp"),X={};["sourire","joyeuse","surprise","sceptique"].forEach(k=>X[k]=ld(k+".webp"));const shut=ld("ferme.webp"),iris=ld("iris.png"),M=E.map((_,i)=>ld("mask"+i+".png")),SH=E.map((_,i)=>ld("ombre"+i+".png")),CI=E.map((_,i)=>ld("cils"+i+".png"));
+ const all=[base,...Object.values(X),shut,iris,...M,...SH,...CI],ready=()=>all.every(i=>i.complete&&i.naturalWidth);
+ const off=E.map(e=>{const c=document.createElement("canvas");c.width=e.w;c.height=e.h;return c});
+ const wt={sourire:0,joyeuse:0,surprise:0,sceptique:0};let mood=null,moodEnd=0,idleT=performance.now(),dragMoved=0;
+ let on=false,u=0,v=0,vu=0,vv=0,blinkEnd=0,nextBlink=performance.now()+2000,pt=performance.now(),mx=null,my=null,lastMove=0,hoverEl=null;
+ // position (coin bas droit par défaut), suivie par un ressort pour que le déplacement soit fluide
+ const sz=()=>el.getBoundingClientRect();let px=null,py=null,tx=0,ty=0,vx=0,vy=0,rot=0,drag=null;
+ const home=()=>{const r=sz();tx=innerWidth-r.width-(innerWidth<=700?12:22);ty=innerHeight-r.height-(innerWidth<=700?12:18)};
+ const clampT=()=>{const r=sz();tx=Math.max(4,Math.min(innerWidth-r.width-4,tx));ty=Math.max(4,Math.min(innerHeight-r.height-4,ty))};
+ addEventListener("resize",()=>{if(!drag){if(el.dataset.moved)clampT();else home()}});
  const isOpen=()=>pj.classList.contains("open")&&!pj.classList.contains("out");
- new MutationObserver(()=>{const o=isOpen();if(o!==on){on=o;el.classList.toggle("on",o);if(!o){want="mi"}}}).observe(pj,{attributes:true,attributeFilter:["class"]});
- pg.addEventListener("pointerover",e=>{want=e.target.closest("img,video")?"contente":"mi"});
- pg.addEventListener("pointerleave",()=>{want="mi"});
- // fondu d'une couche vers une valeur, en ms
- const fade=(k,v,ms)=>{tg[k]=v;sp[k]=Math.abs(v-op[k])/Math.max(ms,1)};
- const tick=t=>{requestAnimationFrame(tick);const dt=t-pt;pt=t;if(!on&&state==="mi")return;
-  if(t>=stepEnd){
-   if(state==="mi"&&want==="contente"){state="toC";fade("ferme",1,110);stepEnd=t+120}
-   else if(state==="toC"){state="c";fade("contente",1,260);stepEnd=t+280}
-   else if(state==="c"&&want==="contente"){if(op.contente>=1&&op.ferme)fade("ferme",0,0)}
-   else if(state==="c"&&want==="mi"){state="toM";fade("ferme",1,0);fade("contente",0,220);stepEnd=t+230}
-   else if(state==="toM"){state="mi";fade("ferme",0,140);stepEnd=t+150}
-   else if(state==="mi"&&t>nextBlink){state="blink";fade("ferme",1,70);stepEnd=t+140}
-   else if(state==="blink"){state="mi";fade("ferme",0,90);stepEnd=t+100;nextBlink=t+2800+Math.random()*3400}}
-  for(const k in op){const d=tg[k]-op[k];if(d){op[k]+=Math.sign(d)*Math.min(Math.abs(d),sp[k]*dt);L[k].style.opacity=op[k]}}};
+ new MutationObserver(()=>{const o=isOpen();if(o!==on){on=o;el.classList.toggle("on",o);if(o&&px===null){home();px=tx;py=ty}if(o){mood="surprise";moodEnd=performance.now()+1200}}}).observe(pj,{attributes:true,attributeFilter:["class"]});
+ addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;lastMove=idleT=performance.now()},{passive:true});pj.addEventListener("scroll",()=>{idleT=performance.now()},{passive:true});
+ pg.addEventListener("pointerover",e=>{hoverEl=e.target.closest("img,video")});
+ pg.addEventListener("pointerleave",()=>{hoverEl=null});
+ el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);drag={dx:e.clientX-px,dy:e.clientY-py,x:e.clientX,y:e.clientY};dragMoved=0;el.classList.add("drag")});
+ el.addEventListener("pointermove",e=>{if(!drag)return;dragMoved=Math.max(dragMoved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));tx=e.clientX-drag.dx;ty=e.clientY-drag.dy;clampT();el.dataset.moved=1});
+ const up=()=>{if(!drag)return;drag=null;el.classList.remove("drag");mood="joyeuse";moodEnd=performance.now()+1300;idleT=performance.now()};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+ const eye=i=>{const e=E[i],c=off[i],g=c.getContext("2d");g.globalCompositeOperation="source-over";g.clearRect(0,0,e.w,e.h);
+  g.drawImage(iris,e.cx-e.x+u*e.ow*.3-IR/2,e.cy-e.y+v*e.oh*.32-IR/2,IR,IR);
+  g.globalCompositeOperation="source-atop";g.drawImage(SH[i],0,0);
+  g.globalCompositeOperation="destination-in";g.drawImage(M[i],0,0);
+  g.globalCompositeOperation="source-over";g.drawImage(CI[i],0,0);ctx.drawImage(c,e.x,e.y)};
+ const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.05,(t-pt)/1000);pt=t;if(!on||!ready()||px===null)return;
+  // déplacement : ressort amorti + petite inclinaison selon la vitesse, qui revient à zéro
+  const k=drag?260:120,d=2*Math.sqrt(k)*(drag?.85:.75);vx+=((tx-px)*k-vx*d)*dt;vy+=((ty-py)*k-vy*d)*dt;px+=vx*dt;py+=vy*dt;
+  rot+=((Math.max(-10,Math.min(10,vx*.02)))-rot)*Math.min(1,dt*10);
+  el.style.transform=`translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg)`;
+  // regard : la souris, sinon l'image survolée, sinon le centre du projet
+  const r=sz(),ex=r.left+r.width*.5,ey=r.top+r.height*.66;let gx=innerWidth*.45,gy=innerHeight*.45;
+  if(hoverEl){const b=hoverEl.getBoundingClientRect();gx=b.left+b.width/2;gy=b.top+b.height/2}
+  if(mx!==null&&t-lastMove<4000&&!drag){gx=mx;gy=my}
+  const dx=gx-ex,dy=gy-ey,dn=Math.sqrt(dx*dx+dy*dy+140*140),tu=dx/dn,tv=dy/dn*1.15;
+  const gk=70,gd=2*Math.sqrt(gk)*.9;vu+=((tu-u)*gk-vu*gd)*dt;vv+=((tv-v)*gk-vv*gd)*dt;u+=vu*dt;v+=vv*dt;
+  // expression : fondu doux des sourcils et de la bouche (le reste de l'image ne change pas)
+  if(mood&&t>moodEnd)mood=null;
+  const want=drag&&dragMoved>6?"surprise":mood||(hoverEl?"sourire":t-idleT>9000?"sceptique":null);
+  for(const k in wt){wt[k]+=((k===want?1:0)-wt[k])*Math.min(1,dt*8)}
+  if(t>nextBlink){blinkEnd=t+130;nextBlink=t+2600+Math.random()*3600}
+  ctx.clearRect(0,0,W,H);ctx.drawImage(base,0,0);
+  for(const k in wt)if(wt[k]>.003){ctx.globalAlpha=Math.min(1,wt[k]);ctx.drawImage(X[k],0,0)}ctx.globalAlpha=1;
+  E.forEach((_,i)=>eye(i));
+  if(t<blinkEnd)ctx.drawImage(shut,0,0)};
  requestAnimationFrame(tick)})();
 </script>
 </body>
