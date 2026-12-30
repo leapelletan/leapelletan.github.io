@@ -3,7 +3,7 @@ window.figEyes=(dir)=>{
  const W=859,H=1832,E=[{"x": 230, "y": 460, "w": 152, "h": 99, "cx": 304.15668956493295, "cy": 509.8992476283938}, {"x": 513, "y": 460, "w": 155, "h": 98, "cx": 592.8809862494073, "cy": 509.43195827406356}],IR=77,FX=204,FY=415;
  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
  const L=s=>{const i=new Image();i.src=dir+s;return i};
- const base=L("figurine.webp?v=3"),F=L("ferme.webp"),iris=L("iris.png"),M=E.map((_,i)=>L(`mask${i}.png`)),CI=E.map((_,i)=>L(`cils${i}.png`)),SH=E.map((_,i)=>L(`ombre${i}.png`));
+ const base=L("figurine.webp?v=4"),F=L("ferme.webp"),iris=L("iris.png"),M=E.map((_,i)=>L(`mask${i}.png`)),CI=E.map((_,i)=>L(`cils${i}.png`)),SH=E.map((_,i)=>L(`ombre${i}.png`));
  const all=[base,F,iris,...M,...CI,...SH];
  const off=E.map(e=>{const c=document.createElement("canvas");c.width=e.w;c.height=e.h;return c});
  let ready=false,u=0,v=0,vu=0,vv=0,blT=0,nextBlink=performance.now()+2500,wasClosed=false,pt=performance.now(),dirty=true;
