@@ -819,7 +819,6 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 // si une version plus récente du site est en ligne, la page se recharge toute seule (évite le cache)
 (()=>{const me=document.querySelector('meta[name=build]').content;fetch("./?b="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==me&&sessionStorage.getItem("rl")!==m[1]){sessionStorage.setItem("rl",m[1]);location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})})();
 </script>
-<button id="son" class="ui" type="button" aria-pressed="false" aria-label="Mettre le son">Son</button>
 <div id="tete" aria-hidden="true"><canvas width="360" height="503"></canvas><img class="casque" src="img/tete/casque.webp?v=1" alt=""></div>
 <style>
 #tete{position:fixed;left:0;top:0;width:160px;z-index:46;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;will-change:transform}
@@ -901,15 +900,15 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 </script>
 <script>
 // musique d'ambiance : coupée à l'arrivée, chargée seulement au premier clic sur « Son » ou sur la petite tête
-(()=>{const b=document.getElementById("son"),tete=document.getElementById("tete");let ac=null,gn=null,buf=null,src=null,on=false,busy=null;
+(()=>{const tete=document.getElementById("tete");let ac=null,gn=null,buf=null,src=null,on=false,busy=null;
  const load=async()=>{ac=new (window.AudioContext||window.webkitAudioContext)();gn=ac.createGain();gn.gain.value=0;gn.connect(ac.destination);
   const r=await fetch("son/musique.mp3?v=1");const a=await r.arrayBuffer();buf=await new Promise((ok,ko)=>ac.decodeAudioData(a,ok,ko))};
- const set=async v=>{on=v;b.setAttribute("aria-pressed",v);b.setAttribute("aria-label",v?"Couper le son":"Mettre le son");tete.classList.toggle("son",v);
+ const set=async v=>{on=v;tete.classList.toggle("son",v);
   if(v){if(!buf){busy=busy||load();await busy}if(!on)return;await ac.resume();
    if(!src){src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=0;src.loopEnd=Math.min(buf.duration,32.5424);src.connect(gn);src.start()}
    const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setValueAtTime(gn.gain.value,t);gn.gain.linearRampToValueAtTime(.45,t+2)}
   else if(ac){const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setValueAtTime(gn.gain.value,t);gn.gain.linearRampToValueAtTime(0,t+1)}};
- window.toggleSon=()=>set(!on);b.addEventListener("click",()=>set(!on))})();
+ window.toggleSon=()=>set(!on)})();
 </script>
 </body>
 </html>
