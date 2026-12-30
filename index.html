@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="pomme-blanche-1">
+<meta name="build" content="casque-son-1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Léa Pelletan — Portfolio</title>
 <meta name="description" content="Charte graphique, affiches, UI/UX et création de contenu.">
@@ -818,11 +818,19 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 // si une version plus récente du site est en ligne, la page se recharge toute seule (évite le cache)
 (()=>{const me=document.querySelector('meta[name=build]').content;fetch("./?b="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==me&&sessionStorage.getItem("rl")!==m[1]){sessionStorage.setItem("rl",m[1]);location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})})();
 </script>
-<div id="tete" aria-hidden="true"><canvas width="360" height="503"></canvas></div>
+<button id="son" class="ui" type="button" aria-pressed="false" aria-label="Mettre le son">Son</button>
+<div id="tete" aria-hidden="true"><canvas width="360" height="503"></canvas><img class="casque" src="img/tete/casque.webp?v=1" alt=""></div>
 <style>
 #tete{position:fixed;left:0;top:0;width:160px;z-index:46;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;will-change:transform}
 #tete.on{opacity:1;visibility:visible;transition:opacity .45s ease .35s,visibility 0s}
 #tete.drag{cursor:grabbing}
+#tete .casque{position:absolute;left:-6.667%;top:14.81%;width:112.78%;height:auto;pointer-events:none;opacity:0;transform:translateY(-14%) scale(.96);transition:opacity .35s ease,transform .5s cubic-bezier(.3,1.4,.5,1)}
+#tete.son .casque{opacity:1;transform:none}
+#son{left:24px;bottom:22px;z-index:47;gap:0;color:var(--ink);min-height:28px;display:inline-flex;align-items:center}
+#son[aria-pressed=true]::before{content:"";width:5px;height:5px;background:var(--acc);margin-right:6px}
+#son::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s}
+#son:hover::after{transform:scaleX(1);transform-origin:left}
+
 #tete canvas{display:block;width:100%;height:auto;pointer-events:none}
 @media(max-width:700px),(max-height:500px){#tete{width:72px}}
 @media(prefers-reduced-motion:reduce){#tete,#tete.on{transition:none}}
@@ -851,7 +859,7 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
  pg.addEventListener("pointerleave",()=>{hoverEl=null});
  el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);rv=0;drag={dx:e.clientX-px,dy:e.clientY-py,x:e.clientX,y:e.clientY};dragMoved=0;fly=false;hist=[[performance.now(),e.clientX,e.clientY]];el.classList.add("drag")});
  el.addEventListener("pointermove",e=>{if(!drag)return;const now=performance.now();hist.push([now,e.clientX,e.clientY]);while(hist.length>2&&now-hist[0][0]>90)hist.shift();dragMoved=Math.max(dragMoved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));tx=e.clientX-drag.dx;ty=e.clientY-drag.dy;clampT();el.dataset.moved=1});
- const up=()=>{if(!drag)return;drag=null;el.classList.remove("drag");
+ const up=()=>{if(!drag)return;drag=null;el.classList.remove("drag");if(dragMoved<6&&window.toggleSon){window.toggleSon();return}
   // lancer : la vitesse des derniers mouvements de la souris part avec elle
   const a=hist[0],b=hist[hist.length-1],ms=b[0]-a[0];if(ms>10&&performance.now()-b[0]<80){vx=(b[1]-a[1])/ms*1000;vy=(b[2]-a[2])/ms*1000;const sp=Math.hypot(vx,vy);if(sp>3500){vx*=3500/sp;vy*=3500/sp}if(sp>250){fly=true;spin=vx*.12}}};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
  const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.05,(t-pt)/1000);pt=t;if(!on||!ready()||px===null)return;
@@ -889,6 +897,18 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
   if(t>nextBlink){if(!cur)blinkEnd=t+130;nextBlink=t+2600+Math.random()*3600}
   if(t<blinkEnd&&!cur)ctx.drawImage(shut,0,0)};
  requestAnimationFrame(tick)})();
+</script>
+<script>
+// musique d'ambiance : coupée à l'arrivée, chargée seulement au premier clic sur « Son » ou sur la petite tête
+(()=>{const b=document.getElementById("son"),tete=document.getElementById("tete");let ac=null,gn=null,buf=null,src=null,on=false,busy=null;
+ const load=async()=>{ac=new (window.AudioContext||window.webkitAudioContext)();gn=ac.createGain();gn.gain.value=0;gn.connect(ac.destination);
+  const r=await fetch("son/musique.mp3?v=1");const a=await r.arrayBuffer();buf=await new Promise((ok,ko)=>ac.decodeAudioData(a,ok,ko))};
+ const set=async v=>{on=v;b.setAttribute("aria-pressed",v);b.setAttribute("aria-label",v?"Couper le son":"Mettre le son");tete.classList.toggle("son",v);
+  if(v){if(!buf){busy=busy||load();await busy}if(!on)return;await ac.resume();
+   if(!src){src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=0;src.loopEnd=Math.min(buf.duration,32.5424);src.connect(gn);src.start()}
+   const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setValueAtTime(gn.gain.value,t);gn.gain.linearRampToValueAtTime(.45,t+2)}
+  else if(ac){const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setValueAtTime(gn.gain.value,t);gn.gain.linearRampToValueAtTime(0,t+1)}};
+ window.toggleSon=()=>set(!on);b.addEventListener("click",()=>set(!on))})();
 </script>
 </body>
 </html>
