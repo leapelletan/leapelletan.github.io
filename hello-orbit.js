@@ -13,7 +13,8 @@ window.helloOrbit=(host,photo,isOn)=>{
  for(let y=-12;y<=12;y+=3){const pts=[];for(let k=0;k<=64;k++){const a=k/64*Math.PI*2;pts.push(new T.Vector3(Math.sin(a)*16,y,Math.cos(a)*16))}grid.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),gm))}
  // la figurine au centre, comme sur Travaux (image fixe détourée)
  const fv={play(){return Promise.resolve()},pause(){}};
- const vt=new T.TextureLoader().load(photo);vt.minFilter=T.LinearFilter;vt.magFilter=T.LinearFilter;vt.generateMipmaps=false;
+ const fe=window.figEyes?figEyes("img/fig/"):null;
+ const vt=fe?new T.CanvasTexture(fe.canvas):new T.TextureLoader().load(photo);vt.minFilter=T.LinearFilter;vt.magFilter=T.LinearFilter;vt.generateMipmaps=false;
  const LH=4.2,lea=new T.Mesh(new T.PlaneGeometry(LH*486/1036,LH),new T.ShaderMaterial({uniforms:{map:{value:vt}},transparent:true,depthWrite:false,
   vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader:"uniform sampler2D map;varying vec2 vUv;void main(){gl_FragColor=texture2D(map,vUv);}"}));
@@ -33,7 +34,8 @@ window.helloOrbit=(host,photo,isOn)=>{
  (document.fonts?document.fonts.load('500 200px Jost').catch(()=>{}):Promise.resolve()).then(()=>{Object.keys(tex).forEach(k=>delete tex[k]);make()});
  const size=()=>{const w=cv.clientWidth||host.clientWidth,h=cv.clientHeight||host.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);const a=w/h;cam.aspect=a;cam.position.z=Math.max(12,6.4/(.5735*a));cam.updateProjectionMatrix()};
  addEventListener("resize",size);
- let s=0,ts=0,vel=0,dragging=false,lx=0,px=0,py=0,sized=false;
+ let s=0,ts=0,vel=0,dragging=false,lx=0,px=0,py=0,sized=false,gx=0,gy=0,lastM=0,wd=null,wt=0;
+ addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();if(!r.width)return;gx=(e.clientX-r.left)/r.width*2-1;gy=-((e.clientY-r.top)/r.height*2-1);lastM=performance.now()},{passive:true});
  cv.addEventListener("pointerdown",e=>{dragging=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
  cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*2-1;py=-((e.clientY-r.top)/r.height*2-1);if(dragging){const dx=e.clientX-lx;ts+=dx*.012;vel=dx*.012;lx=e.clientX}});
  const end=()=>{if(!dragging)return;dragging=false;ts+=vel*8;vel=0};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
@@ -42,7 +44,13 @@ window.helloOrbit=(host,photo,isOn)=>{
  const loop=now=>{requestAnimationFrame(loop);if(isOn&&!isOn()){sized=false;if(vOn){fv.pause();vOn=false}return}if(!sized){size();sized=true}
   const t=now/1000;if(!reduce&&!dragging)ts+=.0035;s+=(ts-s)*.07;
   cam.position.x+=(0-cam.position.x)*.05;cam.position.y+=(.25-cam.position.y)*.05;cam.lookAt(0,0,0);
-  grid.rotation.y=-s*STEP*.15;{const hh=cam.position.z*Math.tan(cam.fov*Math.PI/360),lh=(hh+.6+.12)/.74*(cam.aspect<1?Math.max(.58,cam.aspect*1.15):1);lea.scale.set(lh/LH,lh/LH,1);lea.position.y=cam.position.y-.25-hh+lh/2-.6}lea.quaternion.copy(cam.quaternion);if(!vOn&&!reduce){vOn=true;fv.play().catch(()=>{vOn=false})}
+  grid.rotation.y=-s*STEP*.15;{const hh=cam.position.z*Math.tan(cam.fov*Math.PI/360),lh=(hh+.6+.12)/.74*(cam.aspect<1?Math.max(.58,cam.aspect*1.15):1);lea.scale.set(lh/LH,lh/LH,1);lea.position.y=cam.position.y-.25-hh+lh/2-.6}lea.quaternion.copy(cam.quaternion);
+  // les yeux suivent la souris (comme sur Travaux)
+  if(fe){const r=cv.getBoundingClientRect(),hp=new T.Vector3(0,LH*.22,0),he=new T.Vector3(LH*.234,LH*.22,0);lea.localToWorld(hp).project(cam);lea.localToWorld(he).project(cam);
+   const hw=Math.max(.01,he.x-hp.x),wpx=hw*r.width;let mx=gx,my=gy;
+   if(now-lastM>3500){if(!wd||now>wt){wd=Math.random()<.35?[0,0]:[(Math.random()*2-1)*hw*1.4,(Math.random()*2-1)*hw*.8];wt=now+2400}mx=hp.x+wd[0];my=hp.y+wd[1]}
+   if(fe.tick((mx-hp.x)/hw,(-(my-hp.y)*r.height/2/wpx)/.45))vt.needsUpdate=true}
+  if(!vOn&&!reduce){vOn=true;fv.play().catch(()=>{vOn=false})}
   const off=s*STEP*RAD;cards.forEach(m=>{const u=m.userData.c-off,a=u/RAD,y=wrap(u/(2*Math.PI*RAD)*TURN);m.position.set(Math.sin(a)*RAD,y,Math.cos(a)*RAD);m.rotation.set(0,a,0);
    const f=Math.max(0,Math.min(1,1-(Math.abs(y)-3.1)/1.6));m.material.opacity=f;m.userData.bk.material.opacity=f*.2;m.visible=f>.01});
   ren.render(scene,cam)};
