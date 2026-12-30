@@ -817,5 +817,38 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 // si une version plus récente du site est en ligne, la page se recharge toute seule (évite le cache)
 (()=>{const me=document.querySelector('meta[name=build]').content;fetch("./?b="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==me&&sessionStorage.getItem("rl")!==m[1]){sessionStorage.setItem("rl",m[1]);location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})})();
 </script>
+<div id="tete" aria-hidden="true"></div>
+<style>
+#tete{position:fixed;right:22px;bottom:18px;width:96px;z-index:46;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease,visibility 0s .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tete.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease .35s,transform .45s ease .35s,visibility 0s}
+#tete img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;pointer-events:none}#tete img+img{position:absolute;left:0;top:0}#tete{position:fixed}#tete img:not(.v){visibility:hidden}
+#tete.pop img.v{animation:tetePop .22s ease-out}
+@keyframes tetePop{from{transform:scale(.96)}to{transform:none}}
+@media(max-width:700px){#tete{width:64px;right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){#tete,#tete.on{transition:none}#tete.pop img{animation:none}}
+</style>
+<script>
+// petite tête dans les pages projet : l'expression change selon ce qu'on fait
+(()=>{const el=document.getElementById("tete"),pj=document.getElementById("proj"),pg=document.getElementById("pjpage");
+ const X=["mi","ferme","intriguee","contente","surprise","ennuyee"],src=k=>"img/tete/"+k+".webp?v=1";
+ const I={};X.forEach(k=>{const i=new Image();i.alt="";i.draggable=false;i.src=src(k);if(k==="mi")i.className="v";I[k]=i;el.appendChild(i)});
+ let cur="mi",mood="mi",hold=0,last=performance.now(),nextBlink=0,blinkEnd=0,on=false;
+ const set=k=>{if(k===cur)return;const pop=k!=="ferme"&&cur!=="ferme";I[cur].classList.remove("v");cur=k;I[k].classList.add("v");if(pop){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}};
+ const poke=()=>{last=performance.now();if(mood==="ennuyee")mood="mi"};
+ const say=(k,ms)=>{mood=k;hold=ms?performance.now()+ms:0;poke()};
+ const isOpen=()=>pj.classList.contains("open")&&!pj.classList.contains("out");
+ new MutationObserver(()=>{const o=isOpen();if(o&&!on){on=true;el.classList.add("on");say("surprise",1100)}else if(!o&&on){on=false;el.classList.remove("on")}}).observe(pj,{attributes:true,attributeFilter:["class"]});
+ pg.addEventListener("pointerover",e=>{if(e.target.closest("img,video,figure"))say("intriguee");else if(mood==="intriguee")say("mi")});
+ pg.addEventListener("pointerleave",()=>{if(mood==="intriguee")say("mi")});
+ pj.addEventListener("scroll",()=>{poke();const end=pj.scrollTop+pj.clientHeight>=pj.scrollHeight-40;if(end&&mood!=="contente")say("contente");else if(!end&&mood==="contente")say("mi")},{passive:true});
+ addEventListener("pointermove",poke,{passive:true});addEventListener("keydown",poke);
+ el.addEventListener("click",()=>say("contente",1400));
+ const tick=()=>{requestAnimationFrame(tick);if(!on)return;const t=performance.now();
+  if(hold&&t>hold){hold=0;mood="mi"}
+  if(!hold&&mood!=="contente"&&t-last>8000)mood="ennuyee";
+  if(t>nextBlink&&(mood==="mi"||mood==="intriguee"||mood==="ennuyee")){blinkEnd=t+130;nextBlink=t+2800+Math.random()*3600}
+  set(t<blinkEnd&&mood!=="contente"&&mood!=="surprise"?"ferme":mood)};
+ requestAnimationFrame(tick)})();
+</script>
 </body>
 </html>
