@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="figurine-yeux-tete-1">
+<meta name="build" content="stk-bord-uniforme-1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Léa Pelletan — Portfolio</title>
 <meta name="description" content="Charte graphique, affiches, UI/UX et création de contenu.">
@@ -776,16 +776,16 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
   const ring=(w,n)=>Array(n).fill(w).join("  ✦  ")+"  ✦  ";
   const dots=(x0,y0,c)=>{let o="";for(let i=0;i<6;i++)for(let j=0;j<3;j++)o+=`<circle cx="${x0+i*10}" cy="${y0+j*10}" r="2" fill="${c}"/>`;return o};
   return `<h4 class="sk-t">Ce que je fais<em>.</em></h4>
-  <a class="sk" style="--w:27.7em;--h:24.85em;left:22%;top:44%;--r:-5deg;--k:0"><img src="img/stk/charte.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:15.43em;--h:14.09em;left:43%;top:20%;--r:0deg;--k:1"><img src="img/stk/crayon.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:26.29em;--h:26.84em;left:58%;top:38%;--r:6deg;--k:2"><img src="img/stk/affiches.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:15.25em;--h:16.5em;left:87%;top:24%;--r:5deg;--k:3"><img src="img/stk/telephone.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:20.43em;--h:25.22em;left:80%;top:58%;--r:-4deg;--k:4"><img src="img/stk/uiux.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:25.13em;--h:25.0em;left:40%;top:72%;--r:4deg;--k:5"><img src="img/stk/creation.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:17.57em;--h:15.0em;left:13%;top:74%;--r:-6deg;--k:6"><img src="img/stk/dossier.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:10.74em;--h:13.03em;left:27%;top:86%;--r:8deg;--k:7"><img src="img/stk/souris.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:17.62em;--h:16.84em;left:62%;top:82%;--r:-4deg;--k:8"><img src="img/stk/nuancier.webp?v=5" alt="" draggable="false"></a>
-  <a class="sk" style="--w:21.31em;--h:15.55em;left:88%;top:86%;--r:4deg;--k:9"><img src="img/stk/appareil.webp?v=5" alt="" draggable="false"></a>`};
+  <a class="sk" style="--w:23.38em;--h:20.56em;left:22%;top:44%;--r:-5deg;--k:0"><img src="img/stk/charte.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:14.97em;--h:13.9em;left:43%;top:20%;--r:0deg;--k:1"><img src="img/stk/crayon.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:23.86em;--h:23.55em;left:58%;top:38%;--r:6deg;--k:2"><img src="img/stk/affiches.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:15.33em;--h:16.5em;left:87%;top:24%;--r:5deg;--k:3"><img src="img/stk/telephone.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:17.14em;--h:21.32em;left:80%;top:58%;--r:-4deg;--k:4"><img src="img/stk/uiux.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:20.95em;--h:20.95em;left:40%;top:72%;--r:4deg;--k:5"><img src="img/stk/creation.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:14.95em;--h:12.83em;left:13%;top:74%;--r:-6deg;--k:6"><img src="img/stk/dossier.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:9.17em;--h:11.43em;left:27%;top:86%;--r:8deg;--k:7"><img src="img/stk/souris.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:17.3em;--h:16.64em;left:62%;top:82%;--r:-4deg;--k:8"><img src="img/stk/nuancier.webp?v=6" alt="" draggable="false"></a>
+  <a class="sk" style="--w:21.6em;--h:15.65em;left:88%;top:86%;--r:4deg;--k:9"><img src="img/stk/appareil.webp?v=6" alt="" draggable="false"></a>`};
  document.querySelectorAll(".roll").forEach(r=>{const W=[...r.querySelectorAll(".track span")].map(x=>x.textContent),sv=document.createElement("div");sv.className="sv";sv.innerHTML=RLSK(W);r.dataset.rl="w";r.querySelector(".sticky").appendChild(sv);
   if(window.IntersectionObserver){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){sv.classList.add("in");io.disconnect()}},{threshold:.25});io.observe(sv)}else sv.classList.add("in");
   {setTimeout(()=>sv.classList.add("live"),1600);let zt=1;const fr=r.querySelector(".sticky");sv.querySelectorAll(".sk").forEach(a=>{let tx=0,ty=0;
@@ -823,7 +823,7 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 #tete.on{opacity:1;visibility:visible;transition:opacity .45s ease .35s,visibility 0s}
 #tete.drag{cursor:grabbing}
 #tete canvas{display:block;width:100%;height:auto;pointer-events:none}
-@media(max-width:700px){#tete{width:96px}}
+@media(max-width:700px),(max-height:500px){#tete{width:72px}}
 @media(prefers-reduced-motion:reduce){#tete,#tete.on{transition:none}}
 </style>
 <script>
@@ -840,7 +840,7 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
  let on=false,u=0,v=0,vu=0,vv=0,cur=null,w=0,blinkEnd=0,nextBlink=performance.now()+2000,pt=performance.now(),mx=null,my=null,lastMove=0,hoverEl=null,dragMoved=0;
  // position (coin bas droit par défaut), suivie par un ressort pour que le déplacement soit fluide
  const sz=()=>el.getBoundingClientRect();let px=null,py=null,tx=0,ty=0,vx=0,vy=0,rot=0,drag=null,fly=false,spin=0,hist=[],sway=0,landT=0,rv=0;
- const home=()=>{const r=sz();tx=innerWidth-r.width-(innerWidth<=700?12:22);ty=innerHeight-r.height-(innerWidth<=700?12:18)};
+ const home=()=>{const r=sz(),sm=innerWidth<=700||innerHeight<=500;tx=innerWidth-r.width-(sm?10:22);ty=innerHeight-r.height-(sm?10:18)};
  const clampT=()=>{const r=sz();tx=Math.max(4,Math.min(innerWidth-r.width-4,tx));ty=Math.max(4,Math.min(innerHeight-r.height-4,ty))};
  addEventListener("resize",()=>{if(!drag){if(el.dataset.moved)clampT();else home()}});
  const isOpen=()=>pj.classList.contains("open")&&!pj.classList.contains("out");
