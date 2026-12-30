@@ -429,6 +429,7 @@ body.pnl .nav{top:0;right:0;left:0;padding:22px 24px 10px;justify-content:flex-e
 <script src="hello-orbit.js?v=2"></script>
 <script src="cv-print.js?v=6"></script>
 <script src="tel-3d.js?v=1"></script>
+<script src="fig-eyes.js?v=1"></script>
 <script>
 {
 const P=[
@@ -508,7 +509,8 @@ const orbit=(()=>{
  // Léa au centre
  const ld=new T.TextureLoader();
  // figurine : image fixe (PNG transparent)
- const vt=ld.load("img/figurine.png?v=1");vt.minFilter=T.LinearFilter;vt.magFilter=T.LinearFilter;vt.generateMipmaps=false;
+ const fe=window.figEyes?figEyes("img/fig/"):null;
+ const vt=fe?new T.CanvasTexture(fe.canvas):ld.load("img/figurine.png?v=1");vt.minFilter=T.LinearFilter;vt.magFilter=T.LinearFilter;vt.generateMipmaps=false;
  const useNight=()=>{};
  const onTheme=d=>{gm.color.set(d?0x3a2f25:0xe3e3e8);if(d)gm.color.convertSRGBToLinear();lea.material.uniforms.tn.value.set(...(d?[1.0,.86,.7]:[1,1,1]));};
  (window.__th=window.__th||[]).push(d=>onTheme(d));if(document.documentElement.classList.contains("dark"))setTimeout(()=>onTheme(true));
@@ -542,12 +544,17 @@ const orbit=(()=>{
  // préloader : les projets se chargent en un petit anneau qui tourne très vite, puis l'anneau s'ouvre en spirale
  let i0=null,pl=performance.now();const XD=2.2,eo=x=>1-Math.pow(1-x,3),e4=x=>1-Math.pow(1-x,4),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,cl=x=>x<0?0:x>1?1:x;
  const qa=new T.Quaternion(),qb=new T.Quaternion(),ea=new T.Euler();lea.material.opacity=0;
+ addEventListener("pointermove",()=>{window.__lm=performance.now()});
  const loop=now=>{requestAnimationFrame(loop);if(mode!=="orbit"||document.querySelector(".panel.open"))return;
   const t=now/1000,ip=i0===null?0:reduce?1:cl((now-i0)/1000/XD),intro=ip<1,lt=(now-pl)/1000;
   if(!intro&&!reduce&&!dragging&&!hov)ts+=.0035;s+=(ts-s)*.07;
   const sv=s-14*(1-e4(ip)),t2=eo(cl(ip/.85)),spinR=lt*7;
   cam.position.x+=(0-cam.position.x)*.05;cam.position.y+=(.25-cam.position.y)*.05;cam.lookAt(0,0,0);
   grid.rotation.y=-sv*STEP*.15;{const hh=cam.position.z*Math.tan(cam.fov*Math.PI/360),lh=(hh+.6+.12)/.74*(cam.aspect<1?Math.max(.58,cam.aspect*1.15):1);lea.scale.set(lh/LH,lh/LH,1);lea.position.y=cam.position.y-.25-hh+lh/2-.6}lea.quaternion.copy(cam.quaternion);updFig(performance.now());
+  if(fe){const hp=new T.Vector3(0,LH*.22,0),he=new T.Vector3(LH*.234,LH*.22,0);lea.localToWorld(hp).project(cam);lea.localToWorld(he).project(cam);
+   const hw=Math.max(.01,he.x-hp.x),wpx=hw*innerWidth;let mx=px,my=py;
+   if(performance.now()-(window.__lm||0)>3500){if(!fe.w||now>fe.wt){fe.w=[(Math.random()*2-1)*hw*1.4,(Math.random()*2-1)*hw*.8];if(Math.random()<.35)fe.w=[0,0];fe.wt=now+2400}mx=hp.x+fe.w[0];my=hp.y+fe.w[1]}
+   const tu=(mx-hp.x)/hw,tv=(-(my-hp.y)*innerHeight/2/wpx)/.45;if(fe.tick(tu,tv))vt.needsUpdate=true}
   const le=eo(cl((ip-.45)/.4));lea.material.opacity=le;lea.material.uniforms.op.value=le;lea.scale.multiplyScalar(.9+.1*le);
   const ringR=.25*(1-t2);gm.opacity=t2;
   cards.forEach(m=>{const u=m.userData,a=(u.k-sv)*STEP,y=wrap((u.k-s)*PITCH),hx=Math.sin(a)*RAD,hz=Math.cos(a)*RAD;
