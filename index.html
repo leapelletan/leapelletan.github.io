@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="enveloppe-casque-1">
+<meta name="build" content="selection-1">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Léa Pelletan — Portfolio</title>
 <meta name="description" content="Charte graphique, affiches, UI/UX et création de contenu.">
@@ -909,6 +909,22 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
    const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setValueAtTime(gn.gain.value,t);gn.gain.linearRampToValueAtTime(.45,t+2)}
   else if(ac){const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setValueAtTime(gn.gain.value,t);gn.gain.linearRampToValueAtTime(0,t+1)}};
  window.toggleSon=()=>set(!on)})();
+</script>
+<style>
+::selection{background:rgba(75,91,255,.22);color:inherit}
+.selh{position:fixed;z-index:60;width:2px;background:#4b5bff;pointer-events:none;border-radius:1px;display:none}
+.selh::after{content:"";position:absolute;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#4b5bff}
+.selh.a::after{top:-6px}.selh.b::after{bottom:-6px}
+</style>
+<script>
+// sélection de texte : un trait bleu au début et à la fin, comme des poignées (sur ordinateur seulement, le téléphone a déjà les siennes)
+(()=>{if(!matchMedia("(pointer:fine)").matches)return;const A=document.createElement("i"),B=document.createElement("i");A.className="selh a";B.className="selh b";document.body.append(A,B);
+ let raf=0;const draw=()=>{raf=0;const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount){A.style.display=B.style.display="none";return}
+  const rs=[...s.getRangeAt(0).getClientRects()].filter(r=>r.width>0&&r.height>0);if(!rs.length){A.style.display=B.style.display="none";return}
+  const f=rs[0],l=rs[rs.length-1];
+  Object.assign(A.style,{display:"block",left:(f.left-1)+"px",top:f.top+"px",height:f.height+"px"});
+  Object.assign(B.style,{display:"block",left:(l.right-1)+"px",top:l.top+"px",height:l.height+"px"})};
+ const q=()=>{if(!raf)raf=requestAnimationFrame(draw)};document.addEventListener("selectionchange",q);addEventListener("scroll",q,true);addEventListener("resize",q)})();
 </script>
 </body>
 </html>
