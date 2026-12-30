@@ -839,7 +839,7 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
  const off=document.createElement("canvas");off.width=PW;off.height=PH;const g=off.getContext("2d");
  let on=false,u=0,v=0,vu=0,vv=0,cur=null,w=0,blinkEnd=0,nextBlink=performance.now()+2000,pt=performance.now(),mx=null,my=null,lastMove=0,hoverEl=null,dragMoved=0;
  // position (coin bas droit par défaut), suivie par un ressort pour que le déplacement soit fluide
- const sz=()=>el.getBoundingClientRect();let px=null,py=null,tx=0,ty=0,vx=0,vy=0,rot=0,drag=null;
+ const sz=()=>el.getBoundingClientRect();let px=null,py=null,tx=0,ty=0,vx=0,vy=0,rot=0,drag=null,fly=false,spin=0,hist=[];
  const home=()=>{const r=sz();tx=innerWidth-r.width-(innerWidth<=700?12:22);ty=innerHeight-r.height-(innerWidth<=700?12:18)};
  const clampT=()=>{const r=sz();tx=Math.max(4,Math.min(innerWidth-r.width-4,tx));ty=Math.max(4,Math.min(innerHeight-r.height-4,ty))};
  addEventListener("resize",()=>{if(!drag){if(el.dataset.moved)clampT();else home()}});
@@ -848,12 +848,20 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
  addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;lastMove=performance.now()},{passive:true});
  pg.addEventListener("pointerover",e=>{hoverEl=e.target.closest("img,video")});
  pg.addEventListener("pointerleave",()=>{hoverEl=null});
- el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);drag={dx:e.clientX-px,dy:e.clientY-py,x:e.clientX,y:e.clientY};dragMoved=0;el.classList.add("drag")});
- el.addEventListener("pointermove",e=>{if(!drag)return;dragMoved=Math.max(dragMoved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));tx=e.clientX-drag.dx;ty=e.clientY-drag.dy;clampT();el.dataset.moved=1});
- const up=()=>{if(!drag)return;drag=null;el.classList.remove("drag")};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+ el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);drag={dx:e.clientX-px,dy:e.clientY-py,x:e.clientX,y:e.clientY};dragMoved=0;fly=false;hist=[[performance.now(),e.clientX,e.clientY]];el.classList.add("drag")});
+ el.addEventListener("pointermove",e=>{if(!drag)return;const now=performance.now();hist.push([now,e.clientX,e.clientY]);while(hist.length>2&&now-hist[0][0]>90)hist.shift();dragMoved=Math.max(dragMoved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));tx=e.clientX-drag.dx;ty=e.clientY-drag.dy;clampT();el.dataset.moved=1});
+ const up=()=>{if(!drag)return;drag=null;el.classList.remove("drag");
+  // lancer : la vitesse des derniers mouvements de la souris part avec elle
+  const a=hist[0],b=hist[hist.length-1],ms=b[0]-a[0];if(ms>10&&performance.now()-b[0]<80){vx=(b[1]-a[1])/ms*1000;vy=(b[2]-a[2])/ms*1000;const sp=Math.hypot(vx,vy);if(sp>3500){vx*=3500/sp;vy*=3500/sp}if(sp>250){fly=true;spin=vx*.12}}};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
  const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.05,(t-pt)/1000);pt=t;if(!on||!ready()||px===null)return;
-  const k=drag?260:120,d=2*Math.sqrt(k)*(drag?.85:.75);vx+=((tx-px)*k-vx*d)*dt;vy+=((ty-py)*k-vy*d)*dt;px+=vx*dt;py+=vy*dt;
-  rot+=((Math.max(-10,Math.min(10,vx*.02)))-rot)*Math.min(1,dt*10);
+  if(fly){// elle vole, ralentit et rebondit sur les bords de l'écran
+   const r0=sz(),mxX=innerWidth-r0.width-4,mxY=innerHeight-r0.height-4,fr=Math.exp(-dt*1.4);vx*=fr;vy*=fr;px+=vx*dt;py+=vy*dt;
+   if(px<4){px=4;vx=Math.abs(vx)*.6;spin=-spin*.6}if(px>mxX){px=mxX;vx=-Math.abs(vx)*.6;spin=-spin*.6}
+   if(py<4){py=4;vy=Math.abs(vy)*.6}if(py>mxY){py=mxY;vy=-Math.abs(vy)*.6}
+   spin*=Math.exp(-dt*1.2);rot+=spin*dt;
+   if(Math.hypot(vx,vy)<60){fly=false;tx=px;ty=py;vx=vy=0;el.dataset.moved=1}}
+  else{const k=drag?260:120,d=2*Math.sqrt(k)*(drag?.85:.75);vx+=((tx-px)*k-vx*d)*dt;vy+=((ty-py)*k-vy*d)*dt;px+=vx*dt;py+=vy*dt;
+   rot=((rot+180)%360+360)%360-180;rot+=((drag?Math.max(-10,Math.min(10,vx*.02)):0)-rot)*Math.min(1,dt*(drag?10:5))}
   el.style.transform=`translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg)`;
   // regard : la souris, sinon l'image survolée, sinon le centre du projet
   const r=sz(),ex=r.left+r.width*.5,ey=r.top+r.height*.66;let gx=innerWidth*.45,gy=innerHeight*.45;
@@ -862,7 +870,7 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
   const dx=gx-ex,dy=gy-ey,dn=Math.sqrt(dx*dx+dy*dy+140*140),tu=dx/dn,tv=dy/dn*1.15;
   const gk=70,gd=2*Math.sqrt(gk)*.9;vu+=((tu-u)*gk-vu*gd)*dt;vv+=((tv-v)*gk-vv*gd)*dt;u+=vu*dt;v+=vv*dt;
   // expression : on revient d'abord au visage neutre, puis on va vers la nouvelle
-  const want=drag&&dragMoved>6?"surprise":hoverEl?"joyeuse":null;
+  const want=(drag&&dragMoved>6)||fly?"surprise":hoverEl?"joyeuse":null;
   if(cur!==want){if(w>0)w=Math.max(0,w-dt/.3);if(w===0)cur=want}else if(cur&&w<1)w=Math.min(1,w+dt/.34);
   const e=w*w*(3-2*w),f=cur?e*NF:0,i=Math.min(NF-1,Math.floor(f)),fr=f-i;
   ctx.clearRect(0,0,W,H);ctx.drawImage(base,0,0);
