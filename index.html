@@ -817,46 +817,41 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
 // si une version plus récente du site est en ligne, la page se recharge toute seule (évite le cache)
 (()=>{const me=document.querySelector('meta[name=build]').content;fetch("./?b="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/name="build" content="([^"]+)"/);if(m&&m[1]!==me&&sessionStorage.getItem("rl")!==m[1]){sessionStorage.setItem("rl",m[1]);location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})})();
 </script>
-<div id="tete" aria-hidden="true"><canvas width="300" height="420"></canvas></div>
+<div id="tete" aria-hidden="true"><canvas width="360" height="503"></canvas></div>
 <style>
-#tete{position:fixed;left:0;top:0;width:112px;z-index:46;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;will-change:transform}
+#tete{position:fixed;left:0;top:0;width:160px;z-index:46;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;will-change:transform}
 #tete.on{opacity:1;visibility:visible;transition:opacity .45s ease .35s,visibility 0s}
 #tete.drag{cursor:grabbing}
 #tete canvas{display:block;width:100%;height:auto;pointer-events:none}
-@media(max-width:700px){#tete{width:76px}}
+@media(max-width:700px){#tete{width:96px}}
 @media(prefers-reduced-motion:reduce){#tete,#tete.on{transition:none}}
 </style>
 <script>
 // petite tête dans les pages projet : les yeux regardent le projet et suivent la souris, elle cligne,
-// elle sourit quand on survole une image, et on peut la déplacer.
+// grand sourire (yeux plissés) au survol d'une image, surprise (yeux grands ouverts) quand on l'attrape pour la déplacer.
+// Les changements d'expression passent par des images intermédiaires déformées (bouche, sourcils et yeux), pas par un fondu.
 (()=>{const el=document.getElementById("tete"),cv=el.querySelector("canvas"),ctx=cv.getContext("2d"),pj=document.getElementById("proj"),pg=document.getElementById("pjpage");
- const W=300,H=420,E=[{"x": 61, "y": 267, "w": 65, "h": 36, "cx": 92.71, "cy": 284.12, "ow": 54.04, "oh": 25.29}, {"x": 179, "y": 267, "w": 63, "h": 35, "cx": 210.82, "cy": 283.55, "ow": 52.31, "oh": 24.6}],IR=35,V="?v=3",D="img/tete/";
+ const W=360,H=503,[PX,PY,PW,PH]=[60, 243, 244, 182],IR=42,NF=9,META={"neutre":[[{"cx":51.25,"cy":97.95,"ow":64.85,"oh":30.35},{"cx":192.98,"cy":97.26,"ow":62.77,"oh":29.52}]],"surprise":[[{"cx":51.16,"cy":97.55,"ow":64.85,"oh":31.18},{"cx":192.71,"cy":96.97,"ow":62.77,"oh":30.35}],[{"cx":51.15,"cy":97.18,"ow":64.43,"oh":32.01},{"cx":192.49,"cy":96.64,"ow":62.77,"oh":31.18}],[{"cx":51.06,"cy":96.83,"ow":63.6,"oh":32.84},{"cx":192.26,"cy":96.37,"ow":62.77,"oh":32.01}],[{"cx":50.92,"cy":96.51,"ow":63.19,"oh":34.09},{"cx":192.13,"cy":96.07,"ow":62.77,"oh":33.26}],[{"cx":50.74,"cy":96.16,"ow":62.77,"oh":34.5},{"cx":191.92,"cy":95.75,"ow":62.77,"oh":34.09}],[{"cx":50.86,"cy":95.78,"ow":63.19,"oh":35.33},{"cx":191.67,"cy":95.4,"ow":62.77,"oh":34.5}],[{"cx":50.8,"cy":95.42,"ow":62.77,"oh":36.17},{"cx":191.46,"cy":95.08,"ow":62.77,"oh":35.75}],[{"cx":51.03,"cy":94.99,"ow":63.19,"oh":37.41},{"cx":191.3,"cy":94.75,"ow":62.77,"oh":36.58}],[{"cx":51.29,"cy":94.59,"ow":64.43,"oh":38.66},{"cx":191.16,"cy":94.41,"ow":63.19,"oh":37.41}]],"joyeuse":[[{"cx":51.11,"cy":97.29,"ow":64.43,"oh":29.52},{"cx":192.88,"cy":96.68,"ow":62.77,"oh":29.1}],[{"cx":50.97,"cy":96.63,"ow":64.43,"oh":29.52},{"cx":192.81,"cy":96.08,"ow":62.77,"oh":28.68}],[{"cx":50.87,"cy":95.98,"ow":63.6,"oh":29.1},{"cx":192.76,"cy":95.51,"ow":62.77,"oh":28.27}],[{"cx":50.72,"cy":95.46,"ow":63.19,"oh":29.93},{"cx":192.68,"cy":94.87,"ow":63.19,"oh":27.85}],[{"cx":50.63,"cy":94.92,"ow":62.77,"oh":29.93},{"cx":192.66,"cy":94.2,"ow":63.19,"oh":27.85}],[{"cx":50.74,"cy":94.14,"ow":62.77,"oh":29.1},{"cx":192.59,"cy":93.56,"ow":63.19,"oh":27.44}],[{"cx":50.81,"cy":93.22,"ow":63.19,"oh":27.85},{"cx":192.51,"cy":92.9,"ow":63.19,"oh":27.02}],[{"cx":50.98,"cy":92.42,"ow":63.19,"oh":27.85},{"cx":192.44,"cy":92.27,"ow":63.19,"oh":27.02}],[{"cx":51.11,"cy":91.73,"ow":63.6,"oh":27.02},{"cx":192.36,"cy":91.63,"ow":63.6,"oh":26.61}]]},V="?v=4",D="img/tete/";
  const ld=s=>{const i=new Image();i.src=D+s+V;return i};
- const base=ld("base.webp"),X={};["sourire","joyeuse","surprise","sceptique"].forEach(k=>X[k]=ld(k+".webp"));const shut=ld("ferme.webp"),iris=ld("iris.png"),M=E.map((_,i)=>ld("mask"+i+".png")),SH=E.map((_,i)=>ld("ombre"+i+".png")),CI=E.map((_,i)=>ld("cils"+i+".png"));
- const all=[base,...Object.values(X),shut,iris,...M,...SH,...CI],ready=()=>all.every(i=>i.complete&&i.naturalWidth);
- const off=E.map(e=>{const c=document.createElement("canvas");c.width=e.w;c.height=e.h;return c});
- let cur=null,w=0;const PX=64,PY=202,PW=179,PH=150,NF=9;let mood=null,moodEnd=0,idleT=performance.now(),dragMoved=0;
- let on=false,u=0,v=0,vu=0,vv=0,blinkEnd=0,nextBlink=performance.now()+2000,pt=performance.now(),mx=null,my=null,lastMove=0,hoverEl=null;
+ const base=ld("base.webp"),shut=ld("ferme.webp"),iris=ld("iris.png"),NE={mask:ld("neutre_mask.png"),ombre:ld("neutre_ombre.png"),cils:ld("neutre_cils.png")},X={};
+ ["surprise","joyeuse"].forEach(k=>X[k]={face:ld(k+"_face.webp"),mask:ld(k+"_mask.png"),ombre:ld(k+"_ombre.png"),cils:ld(k+"_cils.png")});
+ const all=[base,shut,iris,...Object.values(NE),...Object.values(X).flatMap(o=>Object.values(o))],ready=()=>all.every(i=>i.complete&&i.naturalWidth);
+ const off=document.createElement("canvas");off.width=PW;off.height=PH;const g=off.getContext("2d");
+ let on=false,u=0,v=0,vu=0,vv=0,cur=null,w=0,blinkEnd=0,nextBlink=performance.now()+2000,pt=performance.now(),mx=null,my=null,lastMove=0,hoverEl=null,dragMoved=0;
  // position (coin bas droit par défaut), suivie par un ressort pour que le déplacement soit fluide
  const sz=()=>el.getBoundingClientRect();let px=null,py=null,tx=0,ty=0,vx=0,vy=0,rot=0,drag=null;
  const home=()=>{const r=sz();tx=innerWidth-r.width-(innerWidth<=700?12:22);ty=innerHeight-r.height-(innerWidth<=700?12:18)};
  const clampT=()=>{const r=sz();tx=Math.max(4,Math.min(innerWidth-r.width-4,tx));ty=Math.max(4,Math.min(innerHeight-r.height-4,ty))};
  addEventListener("resize",()=>{if(!drag){if(el.dataset.moved)clampT();else home()}});
  const isOpen=()=>pj.classList.contains("open")&&!pj.classList.contains("out");
- new MutationObserver(()=>{const o=isOpen();if(o!==on){on=o;el.classList.toggle("on",o);if(o&&px===null){home();px=tx;py=ty}if(o){mood="surprise";moodEnd=performance.now()+1200}}}).observe(pj,{attributes:true,attributeFilter:["class"]});
- addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;lastMove=idleT=performance.now()},{passive:true});pj.addEventListener("scroll",()=>{idleT=performance.now()},{passive:true});
+ new MutationObserver(()=>{const o=isOpen();if(o!==on){on=o;el.classList.toggle("on",o);if(o&&px===null){home();px=tx;py=ty}}}).observe(pj,{attributes:true,attributeFilter:["class"]});
+ addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;lastMove=performance.now()},{passive:true});
  pg.addEventListener("pointerover",e=>{hoverEl=e.target.closest("img,video")});
  pg.addEventListener("pointerleave",()=>{hoverEl=null});
  el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);drag={dx:e.clientX-px,dy:e.clientY-py,x:e.clientX,y:e.clientY};dragMoved=0;el.classList.add("drag")});
  el.addEventListener("pointermove",e=>{if(!drag)return;dragMoved=Math.max(dragMoved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));tx=e.clientX-drag.dx;ty=e.clientY-drag.dy;clampT();el.dataset.moved=1});
- const up=()=>{if(!drag)return;drag=null;el.classList.remove("drag");mood="joyeuse";moodEnd=performance.now()+1300;idleT=performance.now()};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
- const eye=i=>{const e=E[i],c=off[i],g=c.getContext("2d");g.globalCompositeOperation="source-over";g.clearRect(0,0,e.w,e.h);
-  g.drawImage(iris,e.cx-e.x+u*e.ow*.3-IR/2,e.cy-e.y+v*e.oh*.32-IR/2,IR,IR);
-  g.globalCompositeOperation="source-atop";g.drawImage(SH[i],0,0);
-  g.globalCompositeOperation="destination-in";g.drawImage(M[i],0,0);
-  g.globalCompositeOperation="source-over";g.drawImage(CI[i],0,0);ctx.drawImage(c,e.x,e.y)};
+ const up=()=>{if(!drag)return;drag=null;el.classList.remove("drag")};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
  const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.05,(t-pt)/1000);pt=t;if(!on||!ready()||px===null)return;
-  // déplacement : ressort amorti + petite inclinaison selon la vitesse, qui revient à zéro
   const k=drag?260:120,d=2*Math.sqrt(k)*(drag?.85:.75);vx+=((tx-px)*k-vx*d)*dt;vy+=((ty-py)*k-vy*d)*dt;px+=vx*dt;py+=vy*dt;
   rot+=((Math.max(-10,Math.min(10,vx*.02)))-rot)*Math.min(1,dt*10);
   el.style.transform=`translate3d(${px.toFixed(2)}px,${py.toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg)`;
@@ -866,18 +861,22 @@ setTimeout(()=>P.forEach(q=>{const src=heroSrc(q);if(src){const im=new Image();i
   if(mx!==null&&t-lastMove<4000&&!drag){gx=mx;gy=my}
   const dx=gx-ex,dy=gy-ey,dn=Math.sqrt(dx*dx+dy*dy+140*140),tu=dx/dn,tv=dy/dn*1.15;
   const gk=70,gd=2*Math.sqrt(gk)*.9;vu+=((tu-u)*gk-vu*gd)*dt;vv+=((tv-v)*gk-vv*gd)*dt;u+=vu*dt;v+=vv*dt;
-  // expression : fondu doux des sourcils et de la bouche (le reste de l'image ne change pas)
-  if(mood&&t>moodEnd)mood=null;
-  const want=drag&&dragMoved>6?"surprise":mood||(hoverEl?"sourire":t-idleT>9000?"sceptique":null);
-  // on revient d'abord au visage neutre, puis on va vers la nouvelle expression (images intermédiaires déformées, pas de fondu)
+  // expression : on revient d'abord au visage neutre, puis on va vers la nouvelle
+  const want=drag&&dragMoved>6?"surprise":hoverEl?"joyeuse":null;
   if(cur!==want){if(w>0)w=Math.max(0,w-dt/.3);if(w===0)cur=want}else if(cur&&w<1)w=Math.min(1,w+dt/.34);
-  if(t>nextBlink){blinkEnd=t+130;nextBlink=t+2600+Math.random()*3600}
+  const e=w*w*(3-2*w),f=cur?e*NF:0,i=Math.min(NF-1,Math.floor(f)),fr=f-i;
   ctx.clearRect(0,0,W,H);ctx.drawImage(base,0,0);
-  if(cur&&w>0){const e=w*w*(3-2*w),f=e*NF,i=Math.min(NF-1,Math.floor(f)),fr=f-i,sh=X[cur];
-   if(i>0)ctx.drawImage(sh,(i-1)*PW,0,PW,PH,PX,PY,PW,PH);
-   if(fr>.01){ctx.globalAlpha=fr;ctx.drawImage(sh,i*PW,0,PW,PH,PX,PY,PW,PH);ctx.globalAlpha=1}}
-  E.forEach((_,i)=>eye(i));
-  if(t<blinkEnd)ctx.drawImage(shut,0,0)};
+  if(cur&&f>0){const sh=X[cur].face;if(i>0)ctx.drawImage(sh,(i-1)*PW,0,PW,PH,PX,PY,PW,PH);if(fr>.01){ctx.globalAlpha=fr;ctx.drawImage(sh,i*PW,0,PW,PH,PX,PY,PW,PH);ctx.globalAlpha=1}}
+  // yeux : l'iris glisse sous les paupières de l'image affichée
+  const kf=cur?Math.round(f):0,A=kf?X[cur]:NE,sx=kf?(kf-1)*PW:0,info=kf?META[cur][kf-1]:META.neutre[0];
+  g.globalCompositeOperation="source-over";g.clearRect(0,0,PW,PH);
+  info.forEach(o=>g.drawImage(iris,o.cx+u*o.ow*.3-IR/2,o.cy+v*o.oh*.32-IR/2,IR,IR));
+  g.globalCompositeOperation="source-atop";g.drawImage(A.ombre,sx,0,PW,PH,0,0,PW,PH);
+  g.globalCompositeOperation="destination-in";g.drawImage(A.mask,sx,0,PW,PH,0,0,PW,PH);
+  g.globalCompositeOperation="source-over";g.drawImage(A.cils,sx,0,PW,PH,0,0,PW,PH);
+  ctx.drawImage(off,PX,PY);
+  if(t>nextBlink){if(!cur)blinkEnd=t+130;nextBlink=t+2600+Math.random()*3600}
+  if(t<blinkEnd&&!cur)ctx.drawImage(shut,0,0)};
  requestAnimationFrame(tick)})();
 </script>
 </body>
